@@ -1,29 +1,88 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Toll of the Deep · 鸣渊之下</title>
-<style>
-  html, body { margin: 0; height: 100%; background: #0d0b0b; color: #e8dfcf; }
-  body { display: flex; align-items: center; justify-content: center; font-family: "Cinzel", "Noto Serif SC", "Songti SC", "SimSun", Georgia, serif; overflow: hidden; }
-  .sun { position: fixed; width: 62vmin; height: 62vmin; border-radius: 50%; background: radial-gradient(circle at 45% 40%, #a3201b 0%, #7d1612 60%, #5a0f0c 100%); filter: blur(0.4px); opacity: 0.9; }
-  .sun::after { content: ""; position: absolute; inset: -2%; border-radius: 50%; box-shadow: 0 0 0 1px rgba(232,223,207,0.08); }
-  main { position: relative; text-align: center; padding: 2rem; }
-  h1 { margin: 0; font-weight: 400; letter-spacing: 0.18em; font-size: clamp(1.8rem, 5vw, 3.2rem); }
-  .zh { margin: 0.6rem 0 0; letter-spacing: 0.5em; font-size: clamp(1.1rem, 3vw, 1.6rem); color: #d9cdb6; }
-  .rule { width: 9rem; height: 1px; margin: 1.6rem auto; background: linear-gradient(90deg, transparent, #c9b48a, transparent); }
-  p { margin: 0.4rem 0; font-size: clamp(0.9rem, 2.2vw, 1.05rem); color: #bdb29d; letter-spacing: 0.08em; }
-</style>
-</head>
-<body>
-  <div class="sun" aria-hidden="true"></div>
-  <main>
-    <h1>TOLL OF THE DEEP</h1>
-    <div class="zh">鸣渊之下</div>
-    <div class="rule"></div>
-    <p>A web demo is coming soon.</p>
-    <p>网页试玩即将开放。</p>
-  </main>
-</body>
+<html lang="en-us">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <!-- Added to an iPhone's home screen, the page opens without Safari's bars. -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="theme-color" content="#0b0812">
+    <title>AbyssClicker</title>
+    <style>
+      html, body { margin: 0; padding: 0; width: 100%; height: 100%; height: 100dvh; overflow: hidden; background: #050405; }
+      /* Fullscreen on a phone (the browser's bars took the room): a corner button. */
+      #full { position: absolute; left: 6px; top: 6px; width: 34px; height: 34px; border: 1px solid #5a4a7a; border-radius: 4px;
+              background: rgba(22, 15, 34, 0.7); color: #f2e2b0; font: 20px/32px sans-serif; text-align: center; display: none; z-index: 2; }
+      #unity-canvas { display: block; width: 100%; height: 100%; background: #050405; outline: none; }
+      #loading { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+                 color: #f9e3be; font: 16px/1.4 Georgia, serif; letter-spacing: 0.08em; pointer-events: none; }
+      #bar { width: min(360px, 60vw); height: 4px; border: 0; background: rgba(249, 227, 190, 0.22); }
+      #fill { width: 0%; height: 100%; background: #f9e3be; transition: width 0.2s; }
+      #error { color: #ff8a7a; max-width: 80vw; text-align: center; display: none; }
+    </style>
+  </head>
+  <body>
+    <canvas id="unity-canvas" tabindex="-1"></canvas>
+    <div id="full" title="Fullscreen">&#x26F6;</div>
+    <script>
+      // Phones and tablets: the first touch makes the page fullscreen, and the corner button does it
+      // again after leaving. iPhones' Safari has no fullscreen for pages (add it to the home screen).
+      (function () {
+        var root = document.documentElement;
+        var request = root.requestFullscreen || root.webkitRequestFullscreen;
+        var touch = "ontouchstart" in window || navigator.maxTouchPoints > 0;
+        var button = document.querySelector("#full");
+        function isFull() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+        function goFull() {
+          if (!request || isFull()) { return; }
+          try {
+            var done = request.call(root, { navigationUI: "hide" });
+            if (done && done.catch) { done.catch(function () {}); }
+          } catch (e) { }
+        }
+        function refresh() { button.style.display = touch && request && !isFull() ? "block" : "none"; }
+        if (!touch || !request) { return; }
+        var first = true;
+        window.addEventListener("touchend", function () { if (first) { first = false; goFull(); } }, { passive: true });
+        button.addEventListener("touchend", function (e) { e.preventDefault(); e.stopPropagation(); goFull(); });
+        button.addEventListener("click", goFull);
+        document.addEventListener("fullscreenchange", refresh);
+        document.addEventListener("webkitfullscreenchange", refresh);
+        refresh();
+      })();
+    </script>
+    <div id="loading">
+      <div>LOADING · 加载中</div>
+      <div id="bar"><div id="fill"></div></div>
+      <div id="error"></div>
+    </div>
+    <script src="Build/cd3386034202e0f628eb537efbc2b475.loader.js"></script>
+    <script>
+      var canvas = document.querySelector("#unity-canvas");
+      // Right-click inspects a tile: the browser's menu must not open over the board.
+      canvas.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+      createUnityInstance(canvas, {
+        arguments: [],
+        dataUrl: "Build/e87ce7d1c446f11aa3c38235bea8a4c2.data.unityweb",
+        frameworkUrl: "Build/18550142d47e72e98ec74f88c54fe1e7.framework.js.unityweb",
+        codeUrl: "Build/861fca433455769bc9f59e21c06a4a38.wasm.unityweb",
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: "DefaultCompany",
+        productName: "AbyssClickerRemaster",
+        productVersion: "1.0",
+        matchWebGLToCanvasSize: true,
+      }, function (progress) {
+        document.querySelector("#fill").style.width = Math.round(progress * 100) + "%";
+      }).then(function () {
+        document.querySelector("#loading").style.display = "none";
+        canvas.focus();
+      }).catch(function (message) {
+        var error = document.querySelector("#error");
+        error.style.display = "block";
+        error.textContent = message;
+      });
+    </script>
+  </body>
 </html>
