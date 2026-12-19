@@ -11,15 +11,15 @@
     <meta name="theme-color" content="#0b0812">
     <title>Toll of the Deep · 鸣渊之下</title>
     <style>
-      html, body { margin: 0; padding: 0; width: 100%; height: 100%; height: 100dvh; overflow: hidden; background: #050405; }
+      html, body { margin: 0; padding: 0; width: 100%; height: 100%; height: 100dvh; overflow: hidden; background: #0b0812; }
       /* Fullscreen on a phone (the browser's bars took the room): a corner button. */
       #full { position: absolute; left: 6px; top: 6px; width: 34px; height: 34px; border: 1px solid #5a4a7a; border-radius: 4px;
               background: rgba(22, 15, 34, 0.7); color: #f2e2b0; font: 20px/32px sans-serif; text-align: center; display: none; z-index: 2; }
-      #unity-canvas { display: block; width: 100%; height: 100%; background: #050405; outline: none; }
+      #unity-canvas { display: block; width: 100%; height: 100%; background: #0b0812; outline: none; }
       #loading { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
-                 color: #f9e3be; font: 16px/1.4 Georgia, "Noto Serif SC", "Source Han Serif SC", "Songti SC", SimSun, serif; letter-spacing: 0.08em; pointer-events: none; }
-      #bar { width: min(360px, 60vw); height: 4px; border: 0; background: rgba(249, 227, 190, 0.22); }
-      #fill { width: 0%; height: 100%; background: #f9e3be; transition: width 0.2s; }
+                 color: #f2e2b0; font: 16px/1.4 Georgia, "Noto Serif SC", "Source Han Serif SC", "Songti SC", SimSun, serif; letter-spacing: 0.08em; pointer-events: none; }
+      #bar { width: min(360px, 60vw); height: 10px; border: 2px solid #5a4a7a; background: #160f22; }
+      #fill { width: 0%; height: 100%; background: #8a5ad0; transition: width 0.2s; }
       #error { color: #ff8a7a; max-width: 80vw; text-align: center; display: none; }
     </style>
   </head>
@@ -58,16 +58,16 @@
       <div id="bar"><div id="fill"></div></div>
       <div id="error"></div>
     </div>
-    <script src="Build/a5f03de2f8d41804f7a7f16505d481cf.loader.js"></script>
+    <script src="Build/62d990541f921fa11ec11a8e93492f22.loader.js"></script>
     <script>
       var canvas = document.querySelector("#unity-canvas");
       // Right-click inspects a tile: the browser's menu must not open over the board.
       canvas.addEventListener("contextmenu", function (e) { e.preventDefault(); });
       createUnityInstance(canvas, {
         arguments: [],
-        dataUrl: "Build/fba0da1b0cd04d6d7385a7bef6f7fc33.data.unityweb",
-        frameworkUrl: "Build/18550142d47e72e98ec74f88c54fe1e7.framework.js.unityweb",
-        codeUrl: "Build/19f70cf5801cf0fecb30a3b49e97fc5a.wasm.unityweb",
+        dataUrl: "Build/fb32860eb7412044cf0d3f2de2de9353.data.unityweb",
+        frameworkUrl: "Build/0fee3bcd80cf4bd34943005135ac8d5e.framework.js.unityweb",
+        codeUrl: "Build/24669acff4c1147e4f65c29d3355cf70.wasm.unityweb",
         streamingAssetsUrl: "StreamingAssets",
         companyName: "DefaultCompany",
         productName: "AbyssClickerRemaster",
