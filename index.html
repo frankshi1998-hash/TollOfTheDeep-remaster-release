@@ -9,6 +9,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black">
     <meta name="theme-color" content="#0b0812">
+    <link rel="icon" href="data:,">
     <title>Toll of the Deep · 鸣渊之下</title>
     <style>
       html, body { margin: 0; padding: 0; width: 100%; height: 100%; height: 100dvh; overflow: hidden; background: #0b0812; }
@@ -58,31 +59,95 @@
       <div id="bar"><div id="fill"></div></div>
       <div id="error"></div>
     </div>
-    <script src="Build/62d990541f921fa11ec11a8e93492f22.loader.js"></script>
+    <script src="Build/445312e0287f7d688192609b06df981f.loader.js"></script>
     <script>
       var canvas = document.querySelector("#unity-canvas");
       // Right-click inspects a tile: the browser's menu must not open over the board.
       canvas.addEventListener("contextmenu", function (e) { e.preventDefault(); });
-      createUnityInstance(canvas, {
+      // WebBuild embeds ordered [relative URL, compressed byte count] pairs here.
+      const parts = [["Build/ef3ea8b4c669c456659fce5f550eafa426f435d42af7f0e15e7c530523a4c254.part",18000000],["Build/f1c48f9d269216e984f57a1c6ea5f4d2657ef1df82ae39d4358d71d194033387.part",16761495]];
+      const config = {
         arguments: [],
-        dataUrl: "Build/fb32860eb7412044cf0d3f2de2de9353.data.unityweb",
-        frameworkUrl: "Build/0fee3bcd80cf4bd34943005135ac8d5e.framework.js.unityweb",
-        codeUrl: "Build/24669acff4c1147e4f65c29d3355cf70.wasm.unityweb",
+        dataUrl: "",
+        frameworkUrl: "Build/f3532d8a9edf58e51f7ae9b1f4f140d7.framework.js.unityweb",
+        codeUrl: "Build/74d1eebebf9fa7e1c39e32db835e31c4.wasm.unityweb",
         streamingAssetsUrl: "StreamingAssets",
         companyName: "DefaultCompany",
         productName: "AbyssClickerRemaster",
         productVersion: "1.0",
         matchWebGLToCanvasSize: true,
-      }, function (progress) {
-        document.querySelector("#fill").style.width = Math.round(progress * 100) + "%";
-      }).then(function () {
-        document.querySelector("#loading").style.display = "none";
-        canvas.focus();
-      }).catch(function (message) {
-        var error = document.querySelector("#error");
-        error.style.display = "block";
-        error.textContent = message;
-      });
+        // A one-use Blob must never become a permanent entry in UnityCache.
+        cacheControl: () => "no-store",
+      };
+      const fill = document.querySelector("#fill");
+      const total = parts.reduce((sum, part) => sum + part[1], 0);
+      const loaded = parts.map(() => 0);
+      const downloadShare = parts.length ? 0.65 : 0;
+      let shown = 0;
+      function progress(value) {
+        shown = Math.max(shown, value);
+        fill.style.width = Math.round(100 * shown) + "%";
+      }
+
+      async function download([url, size], index) {
+        for (let attempt = 0; attempt < 2; attempt++) {
+          const controller = new AbortController();
+          let timer;
+          function resetTimeout() {
+            clearTimeout(timer);
+            timer = setTimeout(() => controller.abort(), 45000);
+          }
+          try {
+            resetTimeout();
+            const response = await fetch(url, {
+              cache: attempt ? "reload" : "default", signal: controller.signal
+            });
+            if (!response.ok) throw new Error("HTTP " + response.status);
+            const reader = response.body.getReader();
+            const bytes = new Uint8Array(size);
+            let offset = 0;
+            while (true) {
+              const {done, value} = await reader.read();
+              if (done) break;
+              resetTimeout();
+              bytes.set(value, offset);
+              offset += value.length;
+              loaded[index] = offset;
+              progress(downloadShare * loaded.reduce((a, b) => a + b, 0) / total);
+            }
+            if (offset !== size) throw new Error("Incomplete download");
+            return bytes;
+          } catch (err) {
+            controller.abort();
+            if (attempt) throw new Error("Could not load game data (part " + (index + 1) +
+              "). Reload to try again. / 游戏数据加载失败，请刷新重试。");
+          } finally {
+            clearTimeout(timer);
+          }
+        }
+      }
+
+      async function start() {
+        let blob;
+        try {
+          if (parts.length) {
+            blob = URL.createObjectURL(new Blob(await Promise.all(parts.map(download)),
+              {type: "application/octet-stream"}));
+            config.dataUrl = blob;
+          }
+          await createUnityInstance(canvas, config, value =>
+            progress(downloadShare + (1 - downloadShare) * value));
+          document.querySelector("#loading").style.display = "none";
+          canvas.focus();
+        } catch (err) {
+          const error = document.querySelector("#error");
+          error.style.display = "block";
+          error.textContent = err.message || String(err);
+        } finally {
+          if (blob) URL.revokeObjectURL(blob);
+        }
+      }
+      start();
     </script>
   </body>
 </html>
